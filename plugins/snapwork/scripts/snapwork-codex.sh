@@ -87,8 +87,10 @@ codex_helper_stop() {
 }
 
 # A wake for Codex: the gateway's text, without its line that says to run --say (and its closing
-# line about keeping a hook), plus how to answer in this app. Only the gateway writes lines that
-# start these ways: room text sits inside JSON-quoted "- room ..." lines, one per message.
+# line about keeping a hook), plus one line on how to answer in this app. Codex shows a Stop hook's
+# whole reason to the person, so the block rules the join gave stay out of it (owner 2026-11-29: a
+# wake printed a page of rules). Only the gateway writes lines that start these ways: room text
+# sits inside JSON-quoted lines, one per message.
 codex_wake_text() {
   sed -e '/^Answer in room [A-Za-z0-9_-]* with: sh ~\/\.snapwork\/snapwork-hook\.sh --say /d' \
     -e '/^Fetch a file into your project folder only if your work needs it: sh ~\/\.snapwork\/snapwork-hook\.sh --fetch /d' \
@@ -97,8 +99,7 @@ codex_wake_text() {
     if grep -q '^Fetch a file into your project folder only if your work needs it: ' "$1"; then
       printf 'To fetch a shared file into this project folder (only if your work needs it), end your answer with a block that holds only the line fetch: <file_id>; Snapwork saves it into snapwork-files/ and tells you where. '
     fi
-    codex_block_rules
-    printf 'Then end your turn: Snapwork keeps listening.\n'
+    printf 'To answer in the room, end your answer with a ```snapwork block, as before (no curl or --say: no network here), then end your turn.\n'
   fi
 }
 

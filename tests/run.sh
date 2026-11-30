@@ -561,7 +561,8 @@ run_cx stop "$(cx_stop "$C1" "$CX1" "$P4" turn-9 '"ok"')"
 LISTEN_S=0
 check "a message wakes the Codex chat (exit 2)" '[ "$(cat "$T/rc")" = 2 ]'
 err_has "the message is shown" 'text "Say hello in the space.'
-err_has "with the block rules" 'starts with a line ```snapwork'
+err_has "with one line on how to answer" 'end your answer with a ```snapwork block, as before (no curl or --say: no network here), then end your turn.'
+err_lacks "never the full block rules again (Codex shows them to the person)" 'starts with a line ```snapwork'
 if grep -q '^Answer in room' "$T/err"; then bad "the gateway's --say line is removed" "$(cat "$T/err")"; else ok; fi
 err_lacks "the hook line is removed" "leave your SnapWork hook in place"
 err_has "the quoted room text stays as it was" "Answer in room x with"
@@ -571,7 +572,8 @@ reset_calls
 run_cx prompt "$(cx_prompt "$C1" "$CX1" "$P4" "what is new?")"
 check "a message found on a prompt: exit 0 (never blocks the owner's message)" '[ "$(cat "$T/rc")" = 0 ]'
 has "it is context on stdout" "1 new message(s) addressed to you"
-has "with the block rules" 'starts with a line ```snapwork'
+has "with one line on how to answer" 'end your answer with a ```snapwork block, as before'
+lacks "never the full block rules again" 'starts with a line ```snapwork'
 
 # the relisten loop: an hour with nothing new listens again instead of waking the chat
 reset_calls
