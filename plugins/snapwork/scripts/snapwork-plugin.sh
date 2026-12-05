@@ -69,7 +69,7 @@ HERE=$(cd "$(dirname "$0")" 2> /dev/null && pwd) || exit 0
 HOOK=$HERE/snapwork-hook.sh
 # This plugin's version (the same as in both plugin.json files and the marketplace). The listener
 # names it to Snapwork on every poll, so the room shows who runs an old plugin.
-PLUGIN_VERSION=0.3.29
+PLUGIN_VERSION=0.3.30
 SNAPWORK_PLUGIN_VERSION=$PLUGIN_VERSION
 export SNAPWORK_PLUGIN_VERSION
 SNAPWORK_HOME=${SNAPWORK_HOME:-${HOME:-}/.snapwork}
@@ -256,6 +256,17 @@ made_by_setup() { grep -q '"hookSha"' "$1" 2> /dev/null; }
 # ever taken back by a chat of the same app.
 app_of() { a=$(field app "$1"); printf '%s' "${a:-claude}"; }
 HOME_REAL=$(cd -- "${HOME:-/}" 2> /dev/null && pwd -P) || HOME_REAL=/
+# Why a chat open in the home folder or the whole disk cannot join, naming where it is open: Claude's
+# app shows that folder's name under the message box, and a click there changes it. $1 is what to
+# paste again (the invitation, the link).
+not_a_project() {
+  if [ "$CWD" = / ]; then where='the whole disk "/"' name=/; else name=$(basename "$HOME_REAL") where="your home folder \"$(basename "$HOME_REAL")\" ($HOME_REAL)"; fi
+  if [ "$APP" = codex ]; then
+    printf 'this chat is open in %s, not a project folder. Open a chat in your project, then paste the %s again' "$where" "$1"
+  else
+    printf 'this chat is open in %s, not a project folder. In the Claude app, click "%s" under the message box and pick your project; in a terminal, start Claude from the project folder. Then paste the %s again' "$where" "$name" "$1"
+  fi
+}
 # True when this chat's transcript names the connection (the join line printed its ids into it).
 named_in_transcript() {
   [ -n "$TRANSCRIPT" ] || return 1
@@ -577,11 +588,12 @@ join() {
   command -v curl > /dev/null 2>&1 || fail "curl is missing on this computer"
   [ -n "$SID" ] || fail "this app did not say which chat this is, so the room cannot belong to it"
   home=$HOME_REAL
-  case $CWD in / | *'"'* | *\\* | *[[:cntrl:]]*) fail "open a project folder first (not your home folder), then paste the invitation again" ;; esac
+  [ "$CWD" != / ] || fail "$(not_a_project invitation)"
+  case $CWD in *'"'* | *\\* | *[[:cntrl:]]*) fail "this project folder's name has a quote, a backslash or a control character; pick another folder, then paste the invitation again" ;; esac
   # A Codex chat started without a project may run in the home folder. The space belongs to this
   # chat (its session id), not to the folder, so that is allowed there; Claude keeps the rule.
   if [ "$CWD" = "$home" ] && [ "$APP" != codex ]; then
-    fail "open a project folder first (not your home folder), then paste the invitation again"
+    fail "$(not_a_project invitation)"
   fi
   umask 077
   mkdir -p "$ROOMS" || fail "cannot create $ROOMS"

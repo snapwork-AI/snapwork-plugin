@@ -208,7 +208,8 @@ run prompt "$(prompt "$S3" "$TX3" "$P2" "connect with ${CONNECT}kfr-cccc-0005 pl
 has "paste it alone" "paste the connect link on its own"
 not_called "no connect for a link inside text" "connect kfr-cccc-0005"
 connect "$S3" "$TX3" "$HOMEDIR" kfr-cccc-0006
-has "home folder refused" "open a project folder first"
+has "home folder refused, naming it" "this chat is open in your home folder \"home\" ($HOMEDIR), not a project folder"
+has "then paste the link again" "Then paste the link again"
 run prompt "$(prompt "$S3" "$TX3" "$P2" "${INVITE}kfr-aaaa-0001")"
 reset
 connect "$S3" "$TX3" "$P2" kfr-cccc-0007

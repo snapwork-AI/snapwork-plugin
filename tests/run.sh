@@ -255,11 +255,13 @@ echo "== 10. home folder"
 TX10=$(transcript "$S10")
 reset_calls
 run prompt "$(prompt "$S10" "$TX10" "$HOMEDIR" "${LINK}kfr-cccc-0001")"
-has "home folder refused" "open a project folder first"
+has "home folder refused, naming the folder the chat is open in" "this chat is open in your home folder \"home\" ($HOMEDIR), not a project folder"
+has "and where to change it in the app" "click \"home\" under the message box and pick your project"
+has "and in a terminal" "in a terminal, start Claude from the project folder. Then paste the invitation again"
 if unix; then
   ln -s "$HOMEDIR" "$T/homelink"
   printf '%s' "$(prompt "$S10" "$TX10" "$HOMEDIR" "${LINK}kfr-cccc-0001")" | env HOME="$T/homelink" CLAUDE_CONFIG_DIR= CLAUDE_CODE_PLUGIN_CACHE_DIR= SNAPWORK_HOME="$SW" PATH="$T/bin:$PATH" FAKE_DIR="$T/fake" ${TEST_SH:-sh} "$PLUGIN" prompt > "$T/out" 2> /dev/null
-  has "home folder refused when HOME is a symlink" "open a project folder first"
+  has "home folder refused when HOME is a symlink" "this chat is open in your home folder \"home\" ($HOMEDIR)"
 fi
 not_called "no join from home" "join kfr-cccc-0001"
 
@@ -632,7 +634,7 @@ check "the room belongs to that chat" '[ "$(session_in "$(state_of "$ROOM_I")")"
 run prompt "$(prompt "$S10" "$TX10" "$P1" "hello")"
 not_called "a Claude chat elsewhere does not listen for it" "hook $ROOM_I"
 run_cx prompt "$(cx_prompt "$C2" "$CX2" "/" "${LINK}kfr-iiii-0001")"
-check "/ is still refused" 'grep -q "open a project folder first\|already in the room" "$T/out"'
+check "/ is still refused, saying where the chat is open" 'grep -q "this chat is open in the whole disk\|already in the room" "$T/out"'
 
 # a freed connection is only taken back by a chat of the same app, never one made in the home folder
 ST_I=$(state_of "$ROOM_I")

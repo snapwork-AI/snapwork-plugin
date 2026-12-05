@@ -112,8 +112,9 @@ on_connect() {
     ????????-????-????-????-????????????) ;;
     *) connect_fail "this app did not say which chat this is, so it cannot be the agent's home" no-session ;;
   esac
-  case $CWD in / | *'"'* | *\\* | *[[:cntrl:]]*) connect_fail "open a project folder first (not your home folder), then paste the link again" bad-folder ;; esac
-  [ "$CWD" != "$HOME_REAL" ] || connect_fail "open a project folder first (not your home folder), then paste the link again" home-folder
+  [ "$CWD" != / ] || connect_fail "$(not_a_project link)" bad-folder
+  case $CWD in *'"'* | *\\* | *[[:cntrl:]]*) connect_fail "this project folder's name has a quote, a backslash or a control character; pick another folder, then paste the link again" bad-folder ;; esac
+  [ "$CWD" != "$HOME_REAL" ] || connect_fail "$(not_a_project link)" home-folder
   if pick bound || try_adopt; then
     connect_fail "this chat is in the room \"$(space_of "$STATE")\", and a copy of it would carry that room's talk into the next one; paste the link in a chat that is in no room" in-space
   fi
