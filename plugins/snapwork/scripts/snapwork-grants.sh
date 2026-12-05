@@ -59,11 +59,15 @@ grant_take() {
   rm -f "$GRANT_FILE.$$.used"
 }
 
-# is_yes <text, JSON-escaped>: the person's whole message says yes. The ask shows it as "yes", so
-# quotes around it (' " `, a JSON-escaped " included) count as the same yes.
+# typed_word <text, JSON-escaped>: the person's whole message as the word they were asked to type.
+# Texts show it in quotes (Reply "yes", send "join"), so quotes around it (' " `, a JSON-escaped "
+# included), the case, blanks and a closing ! or . do not count.
+typed_word() {
+  printf '%s' "$1" | sed 's/\\[nrt]/ /g; s/\\"//g' | tr -d "'\"\`" | tr 'A-Z' 'a-z' \
+    | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/[!.]$//'
+}
+# is_yes <text, JSON-escaped>: the person's whole message says yes.
 is_yes() {
-  yes_word=$(printf '%s' "$1" | sed 's/\\[nrt]/ /g; s/\\"//g' | tr -d "'\"\`" | tr 'A-Z' 'a-z' \
-    | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/[!.]$//')
-  case $yes_word in yes | y | yep | yeah | ok | okay | sure | 'send it' | 'post it') return 0 ;; esac
+  case $(typed_word "$1") in yes | y | yep | yeah | ok | okay | sure | 'send it' | 'post it') return 0 ;; esac
   return 1
 }

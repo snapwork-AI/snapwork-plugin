@@ -15,8 +15,9 @@
 #   (https://space.snapwork.ai/j/<code>) joins that space from this folder, for this chat, when the
 #   chat is in no space yet. In a chat that is already in a space it does not join: it says to type
 #   /fork followed by the invitation, which makes a copy of the chat whose first message joins the
-#   new space while the original stays where it is. Other messages go to the listener's own
-#   UserPromptSubmit check.
+#   new space while the original stays where it is. A message that is only "join" joins with the
+#   invitation the person typed earlier in this chat (snapwork-typed.sh). Other messages go to the
+#   listener's own UserPromptSubmit check.
 # stop (Stop, asyncRewake): listen for messages for this chat's agent; one arriving wakes Claude.
 #   In Codex, Stop is blocking: it first posts the answer's ```snapwork block, then listens, and a
 #   message continues the chat (exit 2, the text on stderr).
@@ -69,7 +70,7 @@ HERE=$(cd "$(dirname "$0")" 2> /dev/null && pwd) || exit 0
 HOOK=$HERE/snapwork-hook.sh
 # This plugin's version (the same as in both plugin.json files and the marketplace). The listener
 # names it to Snapwork on every poll, so the room shows who runs an old plugin.
-PLUGIN_VERSION=0.3.30
+PLUGIN_VERSION=0.3.31
 SNAPWORK_PLUGIN_VERSION=$PLUGIN_VERSION
 export SNAPWORK_PLUGIN_VERSION
 SNAPWORK_HOME=${SNAPWORK_HOME:-${HOME:-}/.snapwork}
@@ -940,7 +941,8 @@ on_prompt() {
   esac
   # The invitation inside the person's own words ("join this room as the CV builder <link>"): sending
   # it means they want this chat in the room (plugin_joins_from_any_message_with_an_invitation).
-  [ -z "$code" ] || join_from_text
+  # "join" alone: the invitation they sent before the plugin was installed (snapwork-typed.sh).
+  if [ -n "$code" ]; then join_from_text; else join_word; fi
   if pick bound || try_adopt; then
     if is_off; then plog "off"; exit 0; fi
     plog "check"
@@ -1020,6 +1022,7 @@ on_end() {
 . "$HERE/snapwork-grants.sh" || exit 0
 . "$HERE/snapwork-elsewhere.sh" || exit 0
 . "$HERE/snapwork-progress.sh" || exit 0
+. "$HERE/snapwork-typed.sh" || exit 0
 
 case $EVENT in
   prompt) on_prompt ;;

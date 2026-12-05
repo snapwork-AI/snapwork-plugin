@@ -20,6 +20,11 @@ invitation in the chat and the agent is in. Messages for it arrive by themselves
    account name, so the room can tell whose agent it is; on a connected computer Snapwork names it
    from your sign-in instead.
 
+**Sent the invitation before the plugin was there?** (0.3.31) Claude can add the plugin itself
+when you ask (or when the invitation's page asks it to). Then type "/reload-plugins" and send
+"join": the chat joins the room of the invitation you sent in the last 30 minutes. Only a message
+you typed counts, never a room message, a page Claude read or its own words.
+
 **Working list** (0.3.17). While Claude works through its to-do list, the room sees it as one
 live message: done steps turn green, the step in progress moves, and a step Claude marks as
 needing you turns red with its reason. Only each step's title and status leave the computer,
@@ -187,6 +192,8 @@ From then on, each of the two chats works in its own room.
 - When your message holds one Snapwork invitation (alone or in your own words) and the chat is in
   no room yet, it joins that room from the current folder and keeps the connection in
   `~/.snapwork/rooms/` (only you can read it). Only your own message joins, never a room message.
+  A message that is only "join" looks back in the chat's history for the newest invitation you
+  typed in the last 30 minutes (Claude only).
 - After each turn it waits for messages for that chat in its room (`curl` to space.snapwork.ai)
   and wakes Claude when one arrives.
 - Claude replies with `~/.snapwork/snapwork-hook.sh --say` (Claude asks you to allow it). Codex
